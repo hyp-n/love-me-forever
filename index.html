@@ -137,17 +137,6 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
 .frame figcaption{font-family:var(--serif);font-style:italic;font-size:1.05rem;margin-top:.7rem}
 .frame-label{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-ink)}
 
-/* ---------- little things ---------- */
-.hearts{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;margin-top:2rem;max-width:600px;margin-inline:auto}
-@media(min-width:600px){.hearts{grid-template-columns:repeat(3,1fr)}}
-.note-heart{position:relative;aspect-ratio:1;border:0;background:rgba(255,255,255,.6);border-radius:20px;cursor:pointer;display:grid;place-items:center;transition:transform .35s var(--ease),background .35s;padding:1rem}
-.note-heart:hover{transform:translateY(-3px)}
-.note-heart svg{width:42px;height:42px;fill:var(--red-deep);transition:transform .4s var(--ease)}
-.note-heart[aria-pressed="true"] svg{transform:scale(.7)}
-.note-heart .note{position:absolute;inset:.6rem;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-style:italic;font-size:.85rem;line-height:1.3;opacity:0;transform:scale(.85);transition:opacity .35s,transform .35s;pointer-events:none}
-.note-heart[aria-pressed="true"] .note{opacity:1;transform:scale(1)}
-.note-heart[aria-pressed="true"] svg{opacity:.18}
-.note-heart .for{position:absolute;bottom:.5rem;right:.7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 
 /* ---------- finale ---------- */
 .bouquet{width:min(58vw,260px);height:auto;margin:1.5rem auto .5rem;display:block;perspective:600px;overflow:visible}
@@ -298,15 +287,6 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
     </div>
   </section>
 
-  <!-- 6 · Little things -->
-  <section class="field field--red" aria-labelledby="little-title">
-    <div class="inner">
-      <h2 id="little-title" class="reveal">Little things I love.</h2>
-      <p class="lede reveal">The small stuff is the big stuff. Tap a heart to open a note.</p>
-      <div class="hearts reveal" id="hearts"></div>
-    </div>
-  </section>
-
   <!-- 7 · Finale -->
   <section class="field field--finale finale" id="finale" aria-labelledby="finale-title">
     <div class="inner">
@@ -440,33 +420,6 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
     }
     tick();
   })();
-  /* ---------- little things ---------- */
-  var notes = [
-    ["The way you say our names.", "to both"],
-    ["Your laugh in the next room.", "Gayathri"],
-    ["How you make tea for everyone.", "Narayanan"],
-    ["The way you still hold my hand.", "to both"],
-    ["Your stories I've heard a hundred times.", "Narayanan"],
-    ["That you always come back to me.", "Gayathri"]
-  ];
-  var hearts = document.getElementById("hearts");
-  notes.forEach(function (n) {
-    var b = document.createElement("button");
-    b.className = "note-heart";
-    b.setAttribute("aria-pressed", "false");
-    b.setAttribute("aria-label", "Reveal a note: " + n[0]);
-    b.innerHTML =
-      '<svg aria-hidden="true"><use href="#i-heart"/></svg>' +
-      '<span class="note">' + n[0] + '</span>' +
-      '<span class="for">' + n[1] + '</span>';
-    b.addEventListener("click", function () {
-      var on = b.getAttribute("aria-pressed") === "true";
-      b.setAttribute("aria-pressed", String(!on));
-      b.setAttribute("aria-label", on ? "Reveal a note" : "Hide the note: " + n[0]);
-    });
-    hearts.appendChild(b);
-  });
-
   /* ---------- countdown ---------- */
   var target = new Date("2026-11-30T12:30:00").getTime();
   var grid = document.getElementById("count-grid");
