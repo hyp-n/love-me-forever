@@ -120,8 +120,9 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
 .ring-wrap{margin-top:2.4rem;perspective:1200px;outline:none;user-select:none;touch-action:pan-y}
 .ring-scene{width:min(90vw,560px);height:min(75vw,440px);margin:0 auto;position:relative;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center}
 .ring{position:relative;width:220px;height:280px;transform-style:preserve-3d;will-change:transform}
-.ring-item{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
+.ring-item{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;backface-visibility:hidden}
 .ring-item img{width:200px;height:260px;object-fit:cover;border-radius:18px;border:3px solid rgba(255,248,244,.9);box-shadow:0 18px 50px rgba(58,46,56,.18);background:#e8e0da}
+.ring-date{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-shadow:0 1px 2px rgba(255,248,244,.8)}
 .ring-hint{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:1.2rem;text-align:center}
 @media(max-width:600px){.ring{width:160px;height:210px}.ring-item img{width:150px;height:200px}}
 .chorus{margin-top:1.6rem;display:inline-flex;align-items:center;gap:.7rem;background:transparent;border:1px solid var(--red-deep);color:var(--red-ink);border-radius:var(--radius-pill);padding:.6rem 1.1rem;cursor:pointer;font-size:.8rem}
@@ -377,6 +378,14 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
     if (!n) return;
     var angle = 360 / n;
     var radius = Math.round(260 / Math.tan(Math.PI / n));
+    function dateFromName(src) {
+      var m = src.match(/(\d{4})(\d{2})(\d{2})/);
+      if (!m) return "";
+      var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      var d = parseInt(m[3], 10), mo = parseInt(m[2], 10) - 1, y = m[1];
+      if (mo < 0 || mo > 11) return y;
+      return d + " " + months[mo] + " " + y;
+    }
     photos.forEach(function (src, i) {
       var cell = document.createElement("div");
       cell.className = "ring-item";
@@ -386,7 +395,11 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
       img.alt = "Memory " + (i + 1);
       img.loading = "lazy";
       img.decoding = "async";
+      var cap = document.createElement("div");
+      cap.className = "ring-date";
+      cap.textContent = dateFromName(src);
       cell.appendChild(img);
+      cell.appendChild(cap);
       ring.appendChild(cell);
     });
     var rotY = 0;
