@@ -161,6 +161,10 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
 .wish:hover{transform:translateY(-3px) scale(1.02)}
 .wish-note{font-family:var(--serif);font-style:italic;font-size:1.1rem;min-height:1.6em;margin-top:1.2rem;opacity:0;transition:opacity .5s}
 .wish-note.show{opacity:1}
+.letter-box{max-width:32rem;margin:1.5rem auto 0;text-align:left;background:rgba(255,255,255,.5);border:1px solid rgba(58,46,56,.08);border-radius:16px;padding:1.2rem 1.4rem}
+.letter-label{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
+.letter-text{font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.7;color:var(--ink);min-height:6em;white-space:pre-wrap}
+.letter-text.done::after{content:""}
 .closing{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-top:2.5rem}
 
 /* ---------- sound bar ---------- */
@@ -308,6 +312,10 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
     <div class="inner">
       <h2 id="finale-title" class="reveal">The next fifteen.</h2>
       <p class="lede reveal">Here's to us.</p>
+      <div class="letter-box reveal" id="letterBox">
+        <p class="letter-label">A letter for you</p>
+        <p class="letter-text" id="letterText" aria-live="polite"></p>
+      </div>
       <svg class="bouquet" viewBox="0 0 260 220" aria-hidden="true">
         <g style="color:var(--red-deep)">
           <g class="bloom" transform="translate(130,70)"><use href="#i-flower" width="72" height="72" x="-36" y="-36"/></g>
@@ -324,6 +332,7 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
       <button class="wish" id="wish">Make a wish <svg class="motif motif--heart" aria-hidden="true" style="width:1em;height:1em"><use href="#i-heart"/></svg></button>
       <p class="wish-note" id="wish-note" role="status" aria-live="polite">May the next fifteen be just as ours.</p>
       <p class="closing">Gayathri &amp; Narayanan · 30 November 2026</p>
+      <p class="closing" style="margin-top:1rem;font-size:.7rem;letter-spacing:.18em">Made by your little devils</p>
     </div>
   </section>
 
@@ -560,6 +569,33 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
     wishNote.classList.add("show");
     burst();
   });
+
+  /* ---------- letter typing ---------- */
+  (function () {
+    var box = document.getElementById("letterBox");
+    var el = document.getElementById("letterText");
+    if (!box || !el) return;
+    var msg = "Fifteen years of choosing each other \u2014 in the loud days and the quiet ones.\n\nThank you for the laughter, the patience, and every little ordinary moment that became our story. Here\u2019s to the next fifteen, together.";
+    var started = false;
+    function typeIt() {
+      if (started) return; started = true;
+      var i = 0;
+      (function step() {
+        if (i <= msg.length) {
+          el.textContent = msg.slice(0, i);
+          i++;
+          setTimeout(step, reduce ? 0 : 28);
+        } else {
+          el.classList.add("done");
+        }
+      })();
+    }
+    if (reduce) { el.textContent = msg; el.classList.add("done"); return; }
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { typeIt(); obs.disconnect(); } });
+    }, { threshold: 0.3 });
+    obs.observe(box);
+  })();
 
   /* ---------- drifting hearts & petals ---------- */
   var canvas = document.getElementById("sky");
