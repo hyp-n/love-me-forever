@@ -1,0 +1,49 @@
+{
+  "source": {
+    "file": "assets/audio/source/oorum-blood.mp3",
+    "title": "Oorum Blood",
+    "film": "Dude (2025)",
+    "credits": "Music and male vocals: Sai Abhyankkar; female vocals: Deepthi Suresh, Bhumi; lyrics: Paal Dabba; (c) Think Music",
+    "upstream": "https://www.youtube.com/watch?v=4Bsc2uI_LsM",
+    "timingSource": "Official Tamil captions: assets/audio/source/oorum-blood.ta.vtt",
+    "durationSeconds": 268
+  },
+  "clips": [
+    {
+      "id": "clip-g2n",
+      "file": "assets/audio/clips/clip-g2n.mp3",
+      "start": "00:02:16.916",
+      "end": "00:02:32.583",
+      "durationSeconds": 15.667,
+      "voice": "female (Deepthi Suresh)",
+      "lyric": "Yen moochavan / Pechavan / Per solum azhagavan / Yenakkula kalakkura / Oxygen alavavan / Yaar Avan Yaar Avan / Oor solum Star Avan / Avan than Ennavanaa",
+      "placement": "Two Voices - Gayathri to Narayanan",
+      "bytes": 314444,
+      "sha256": "b5db1406d4cdeaf06f386ba308c0db91b3304caacd18592323a9e176eeb1dba7"
+    },
+    {
+      "id": "clip-n2g",
+      "file": "assets/audio/clips/clip-n2g.mp3",
+      "start": "00:02:33.625",
+      "end": "00:02:48.583",
+      "durationSeconds": 14.958,
+      "voice": "male (Sai Abhyankkar)",
+      "lyric": "Oru Alai Ava / Kalai Ava / Azhagiya Nilavava / Nizalilum jolikkira / Niranthara oli ava / Sari ava / Thavarava / Sirikira siripukku / Avathaan kaaranamaa",
+      "placement": "Two Voices - Narayanan to Gayathri",
+      "bytes": 300524,
+      "sha256": "441ff26be3ae3a61bf2073e682e7fba8cdc3969412d7fdec7df9d40db6058c9b"
+    },
+    {
+      "id": "clip-poo",
+      "file": "assets/audio/clips/clip-poo.mp3",
+      "start": "00:01:25.375",
+      "end": "00:01:32.708",
+      "durationSeconds": 7.333,
+      "voice": "chorus",
+      "lyric": "Mannan naa vanthana oor alara / Kannan naa thottanna poo malara",
+      "placement": "Bloom garden / flower motif",
+      "bytes": 147884,
+      "sha256": "1c4e3a8ff80ea5ba9c422bee65a85d471584e2d2407f62224e312e0f458d1658"
+    }
+  ]
+}
