@@ -727,6 +727,14 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
       if (counter) counter.textContent = (idx + 1) + " / " + entries.length;
       if (prevBtn) prevBtn.disabled = idx === 0;
       if (nextBtn) nextBtn.disabled = idx === entries.length - 1;
+      // Play the song assigned to this photo (cycles through 7 songs)
+      if (window.bgAudio) {
+        var si = idx % songs.length;
+        window.bgAudio.src = window.songs[si];
+        window.bgAudio.volume = 0.15;
+        window.bgAudio.play().catch(function () {});
+        window.songIdx = si;
+      }
     }
 
     // Open book
@@ -762,7 +770,7 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
 
   /* ---------- background music (7 shorts, looping) ---------- */
   (function () {
-    var songs = [
+    window.songs = [
       "assets/audio/bg/01.mp3",
       "assets/audio/bg/02.mp3",
       "assets/audio/bg/03.mp3",
@@ -771,13 +779,16 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
       "assets/audio/bg/06.mp3",
       "assets/audio/bg/07.mp3"
     ];
-    var bgAudio = null;
-    var songIdx = 0;
+    window.bgAudio = null;
+    window.songIdx = 0;
+    var bgAudio = window.bgAudio;
+    var songIdx = window.songIdx;
     var bgPlaying = false;
 
     function playSong(idx) {
-      if (!bgAudio) {
-        bgAudio = new Audio();
+      if (!window.bgAudio) {
+        window.bgAudio = new Audio();
+        bgAudio = window.bgAudio;
         bgAudio.addEventListener("ended", function () {
           songIdx = (songIdx + 1) % songs.length;
           playSong(songIdx);
@@ -788,6 +799,7 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
         });
       }
       bgAudio.src = songs[idx];
+      window.songIdx = idx;
       bgAudio.volume = 0.15;
       bgAudio.play().then(function () {
         bgPlaying = true;
