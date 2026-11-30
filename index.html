@@ -750,7 +750,6 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
 
   /* ---------- background music (7 shorts, looping) ---------- */
   (function () {
-    // Playlist: 7 songs, one per... cycling. User needs to add files to assets/audio/bg/
     var songs = [
       "assets/audio/bg/01.mp3",
       "assets/audio/bg/02.mp3",
@@ -772,26 +771,31 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
           playSong(songIdx);
         });
         bgAudio.addEventListener("error", function () {
-          // Skip to next song on error
           songIdx = (songIdx + 1) % songs.length;
           setTimeout(function () { playSong(songIdx); }, 500);
         });
       }
       bgAudio.src = songs[idx];
       bgAudio.volume = 0.15;
-      bgAudio.play().catch(function () {});
+      bgAudio.play().then(function () {
+        bgPlaying = true;
+      }).catch(function () {
+        // Autoplay blocked - wait for user interaction
+        bgPlaying = false;
+        function tryStart() {
+          if (bgPlaying) return;
+          bgPlaying = true;
+          playSong(songIdx);
+          document.removeEventListener("click", tryStart);
+          document.removeEventListener("touchstart", tryStart);
+        }
+        document.addEventListener("click", tryStart, { once: true });
+        document.addEventListener("touchstart", tryStart, { once: true });
+      });
     }
 
-    // Start on first user interaction (browser autoplay policy)
-    function startBg() {
-      if (bgPlaying) return;
-      bgPlaying = true;
-      playSong(0);
-      document.removeEventListener("click", startBg);
-      document.removeEventListener("touchstart", startBg);
-    }
-    document.addEventListener("click", startBg, { once: true });
-    document.addEventListener("touchstart", startBg, { once: true });
+    // Try to play immediately from the start
+    playSong(0);
   })();
 
   /* ---------- drifting hearts & petals ---------- */
