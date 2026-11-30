@@ -143,6 +143,31 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
 .frame-label{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue-ink)}
 
 
+/* ---------- scrapbook / 3D book ---------- */
+.book-wrap{margin-top:2.4rem;perspective:1200px;max-width:680px;margin-inline:auto}
+.book{position:relative;width:100%;min-height:420px;transform-style:preserve-3d}
+.book-cover{position:absolute;inset:0;z-index:10;cursor:pointer;transform-origin:left center;transition:transform 1s var(--ease);transform-style:preserve-3d}
+.book-cover.open{transform:rotateY(-160deg)}
+.book-cover-front{background:linear-gradient(135deg,var(--red-deep),var(--blue-deep));border-radius:8px 16px 16px 8px;padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;min-height:420px;box-shadow:0 20px 60px rgba(58,46,56,.25);backface-visibility:hidden}
+.book-cover-front .book-cover-title{font-family:var(--serif);font-size:clamp(1.6rem,5vw,2.4rem);color:var(--paper);margin-bottom:.5rem}
+.book-cover-front .book-cover-sub{font-family:var(--serif);font-style:italic;font-size:1.1rem;color:rgba(255,248,244,.85);margin-bottom:2rem}
+.book-cover-front .book-cover-hint{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,248,244,.6)}
+.book-pages{position:relative;background:var(--paper-warm);border-radius:8px 16px 16px 8px;min-height:420px;overflow:hidden;box-shadow:0 12px 40px rgba(58,46,56,.12);border:1px solid rgba(58,46,56,.06)}
+.book-page{display:none;grid-template-columns:1fr 1fr;gap:0;min-height:420px;animation:pageIn .5s var(--ease)}
+.book-page.active{display:grid}
+@keyframes pageIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.book-page .page-photo{overflow:hidden}
+.book-page .page-photo img{width:100%;height:100%;object-fit:cover;min-height:420px}
+.book-page .page-text{padding:2rem 1.5rem;display:flex;flex-direction:column;justify-content:center}
+.book-page .page-date{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red-ink);margin-bottom:.8rem}
+.book-page .page-desc{font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.6;color:var(--ink)}
+.book-page .page-num{font-size:.7rem;letter-spacing:.15em;color:var(--ink-soft);margin-top:1.2rem}
+.book-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:1.5rem}
+.book-btn{background:var(--ink);color:var(--paper);border:0;border-radius:var(--radius-pill);padding:.55rem 1.2rem;cursor:pointer;font-size:.8rem;letter-spacing:.04em;transition:transform .2s}
+.book-btn:hover{transform:translateY(-2px)}
+.book-btn:disabled{opacity:.3;cursor:default;transform:none}
+.book-counter{font-size:.8rem;letter-spacing:.12em;color:var(--ink-soft)}
+@media(max-width:600px){.book-page{grid-template-columns:1fr}.book-page .page-photo img{min-height:240px;max-height:280px}.book-page .page-text{padding:1.2rem}}
 /* ---------- finale ---------- */
 .bouquet{width:min(58vw,260px);height:auto;margin:1.5rem auto .5rem;display:block;perspective:600px;overflow:visible}
 .bouquet .bloom{transform-origin:center;transform:scale(0) rotate(-60deg) rotateX(90deg) rotateY(20deg);opacity:0;transition:transform 1.2s var(--ease),opacity 1s}
@@ -266,6 +291,32 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
       <div class="ring-wrap reveal" id="ringWrap" aria-label="Revolving photos of our years together">
         <div class="ring-scene"><div class="ring" id="ring"></div></div>
         <p class="ring-hint">Drag to spin &middot; it keeps turning</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4b · Scrapbook -->
+  <section class="field field--paper" id="scrapbook" aria-labelledby="scrapbook-title">
+    <div class="inner">
+      <p class="eyebrow eyebrow--red">Open the book</p>
+      <h2 id="scrapbook-title" class="reveal">Our story, page by page.</h2>
+      <p class="lede reveal">Fifteen years, captured in moments. Flip through the pages.</p>
+      <div class="book-wrap reveal" id="bookWrap">
+        <div class="book" id="book">
+          <div class="book-cover" id="bookCover">
+            <div class="book-cover-front">
+              <p class="book-cover-title">Gayathri &amp; Narayanan</p>
+              <p class="book-cover-sub">Fifteen years of us</p>
+              <p class="book-cover-hint">Tap to open</p>
+            </div>
+          </div>
+          <div class="book-pages" id="bookPages"></div>
+        </div>
+        <div class="book-nav">
+          <button class="book-btn" id="bookPrev" aria-label="Previous page">&larr; Prev</button>
+          <span class="book-counter" id="bookCounter">1 / 16</span>
+          <button class="book-btn" id="bookNext" aria-label="Next page">Next &rarr;</button>
+        </div>
       </div>
     </div>
   </section>
@@ -608,6 +659,139 @@ h2{font-size:clamp(1.8rem,6vw,2.9rem);letter-spacing:-.01em}
       entries.forEach(function (e) { if (e.isIntersecting) { typeIt(); obs.disconnect(); } });
     }, { threshold: 0.3 });
     obs.observe(box);
+  })();
+
+  /* ---------- scrapbook 3D book ---------- */
+  (function () {
+    var cover = document.getElementById("bookCover");
+    var pages = document.getElementById("bookPages");
+    var counter = document.getElementById("bookCounter");
+    var prevBtn = document.getElementById("bookPrev");
+    var nextBtn = document.getElementById("bookNext");
+    if (!cover || !pages) return;
+
+    var entries = [
+      { src: "assets/photos/20121223_194459.jpg", date: "23 Dec 2012", desc: "Where it all began. Two people, one future, and a feeling that everything was possible." },
+      { src: "assets/photos/20130310_194146.jpg", date: "10 Mar 2013", desc: "The year we learned to be a team. Quiet evenings, long conversations, and the first of many inside jokes." },
+      { src: "assets/photos/20140418_102905.jpg", date: "18 Apr 2014", desc: "Growing roots. Finding our rhythm in the ordinary days that became extraordinary." },
+      { src: "assets/photos/DSC_0032.JPG", date: "A memory", desc: "Small adventures, big comfort. The kind of day that doesn't make headlines but makes a life." },
+      { src: "assets/photos/IMG_20151219_130813.jpg", date: "19 Dec 2015", desc: "Through change, still side by side. New chapters, same two hearts." },
+      { src: "assets/photos/IMG_20160605_171303.jpg", date: "5 Jun 2016", desc: "A season of quiet joy. The kind of happiness that doesn't need to announce itself." },
+      { src: "assets/photos/IMG_20170127_220040.jpg", date: "27 Jan 2017", desc: "We kept showing up for each other. That's the whole secret, really." },
+      { src: "assets/photos/IMG_20180704_223146__01.jpg", date: "4 Jul 2018", desc: "The year we laughed the most. And the photos prove it." },
+      { src: "assets/photos/IMG_20190126_073722.jpg", date: "26 Jan 2019", desc: "Small brave steps. Into new cities, new routines, new versions of us." },
+      { src: "assets/photos/IMG_20201012_192558.jpg", date: "12 Oct 2020", desc: "Long talks, late nights. The world was loud; we were quiet together." },
+      { src: "assets/photos/IMG_20211129_113814.jpg", date: "29 Nov 2021", desc: "Ordinary days, quietly golden. The ones you don't photograph but never forget." },
+      { src: "assets/photos/IMG_20220425_164600.jpg", date: "25 Apr 2022", desc: "A door held open. New beginnings, held together." },
+      { src: "assets/photos/IMG_20261129_214121.jpg", date: "29 Nov 2026", desc: "Fifteen years deep. Still choosing each other, every single day." },
+      { src: "assets/photos/IMG20231120101026.jpg", date: "20 Nov 2023", desc: "Growing together. Into people we didn't know we could become." },
+      { src: "assets/photos/IMG20240115075447.jpg", date: "15 Jan 2024", desc: "Still us. After everything, still us." },
+      { src: "assets/photos/IMG20251229122445.jpg", date: "29 Dec 2025", desc: "And here we are. Fifteen years of choosing love, again and again." }
+    ];
+
+    // Build pages
+    entries.forEach(function (e, i) {
+      var page = document.createElement("div");
+      page.className = "book-page" + (i === 0 ? " active" : "");
+      page.innerHTML =
+        '<div class="page-photo"><img src="' + e.src + '" alt="Memory ' + (i+1) + '" loading="lazy" decoding="async"></div>' +
+        '<div class="page-text">' +
+          '<p class="page-date">' + e.date + '</p>' +
+          '<p class="page-desc">' + e.desc + '</p>' +
+          '<p class="page-num">Page ' + (i+1) + ' of ' + entries.length + '</p>' +
+        '</div>';
+      pages.appendChild(page);
+    });
+
+    var currentPage = 0;
+    var allPages = pages.querySelectorAll(".book-page");
+    var isOpen = false;
+
+    function showPage(idx) {
+      allPages.forEach(function (p, i) {
+        p.classList.toggle("active", i === idx);
+      });
+      currentPage = idx;
+      if (counter) counter.textContent = (idx + 1) + " / " + entries.length;
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === entries.length - 1;
+    }
+
+    // Open book
+    cover.addEventListener("click", function () {
+      if (isOpen) return;
+      isOpen = true;
+      cover.classList.add("open");
+      setTimeout(function () {
+        cover.style.display = "none";
+      }, 900);
+    });
+
+    // Navigation
+    if (prevBtn) prevBtn.addEventListener("click", function () {
+      if (currentPage > 0) showPage(currentPage - 1);
+    });
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      if (currentPage < entries.length - 1) showPage(currentPage + 1);
+    });
+
+    // Keyboard
+    var bookWrap = document.getElementById("bookWrap");
+    if (bookWrap) {
+      bookWrap.setAttribute("tabindex", "0");
+      bookWrap.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" && currentPage > 0) { showPage(currentPage - 1); e.preventDefault(); }
+        if (e.key === "ArrowRight" && currentPage < entries.length - 1) { showPage(currentPage + 1); e.preventDefault(); }
+      });
+    }
+
+    showPage(0);
+  })();
+
+  /* ---------- background music (7 shorts, looping) ---------- */
+  (function () {
+    // Playlist: 7 songs, one per... cycling. User needs to add files to assets/audio/bg/
+    var songs = [
+      "assets/audio/bg/01.mp3",
+      "assets/audio/bg/02.mp3",
+      "assets/audio/bg/03.mp3",
+      "assets/audio/bg/04.mp3",
+      "assets/audio/bg/05.mp3",
+      "assets/audio/bg/06.mp3",
+      "assets/audio/bg/07.mp3"
+    ];
+    var bgAudio = null;
+    var songIdx = 0;
+    var bgPlaying = false;
+
+    function playSong(idx) {
+      if (!bgAudio) {
+        bgAudio = new Audio();
+        bgAudio.addEventListener("ended", function () {
+          songIdx = (songIdx + 1) % songs.length;
+          playSong(songIdx);
+        });
+        bgAudio.addEventListener("error", function () {
+          // Skip to next song on error
+          songIdx = (songIdx + 1) % songs.length;
+          setTimeout(function () { playSong(songIdx); }, 500);
+        });
+      }
+      bgAudio.src = songs[idx];
+      bgAudio.volume = 0.15;
+      bgAudio.play().catch(function () {});
+    }
+
+    // Start on first user interaction (browser autoplay policy)
+    function startBg() {
+      if (bgPlaying) return;
+      bgPlaying = true;
+      playSong(0);
+      document.removeEventListener("click", startBg);
+      document.removeEventListener("touchstart", startBg);
+    }
+    document.addEventListener("click", startBg, { once: true });
+    document.addEventListener("touchstart", startBg, { once: true });
   })();
 
   /* ---------- drifting hearts & petals ---------- */
