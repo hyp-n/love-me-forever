@@ -736,7 +736,7 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
       if (window.bgAudio) {
         var si = idx % songs.length;
         window.bgAudio.src = window.songs[si];
-        window.bgAudio.volume = 0.35;
+        window.bgAudio.volume = 0.65;
         window.bgAudio.play().catch(function () {});
         window.songIdx = si;
       }
@@ -839,7 +839,7 @@ h2:hover{transform:perspective(600px) rotateX(3deg) translateZ(5px)}
       }
       bgAudio.src = songs[idx];
       window.songIdx = idx;
-      bgAudio.volume = 0.35;
+      bgAudio.volume = 0.65;
       bgAudio.play().then(function () {
         bgPlaying = true;
       }).catch(function () {
